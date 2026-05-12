@@ -128,7 +128,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/testproject/-/merge_requests/1",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -138,7 +137,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/testproject/-/merge_requests/1#note_85524",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -149,7 +147,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/test-group/testproject/-/merge_requests/1",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -159,7 +156,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/test-group/folder/foldertwo/testproject/-/merge_requests/1",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -167,7 +163,6 @@ describe("utils", () => {
 
       it("should match gitlab-issue url", () => {
         const service = matcher("https://gitlab.com/testorganisatzion/testproject/-/issues/1")
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -175,7 +170,6 @@ describe("utils", () => {
 
       it("should match gitlab-issue url with dot in project name", () => {
         const service = matcher("https://gitlab.com/testorganisatzion/project.test/-/issues/1")
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("project.test")
@@ -185,7 +179,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/testproject/-/issues/1#note_85524",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -196,7 +189,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/test-group/testproject/-/issues/1",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -206,7 +198,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/test-group/folder/fodldertwo/folderthree/testproject/-/issues/1",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -216,7 +207,6 @@ describe("utils", () => {
         const service = matcher(
           "https://gitlab.com/testorganisatzion/test-group/folder/fodldertwo/folderthree/testproject/-/issues/1#note_87285",
         )
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual("testproject")
@@ -242,13 +232,79 @@ describe("utils", () => {
         },
       ])("should match gitlab-work-item $label", ({ url, projectId, noteId }) => {
         const service = matcher(url)
-        expect(service.id).toEqual("1")
         expect(service.match.id).toEqual("1")
         expect(service.name).toEqual("gitlab")
         expect(service.projectId).toEqual(projectId)
         if (noteId) {
           expect(service.noteId).toEqual(noteId)
         }
+      })
+
+      it.each([
+        {
+          label: "board without id",
+          url: "https://gitlab.com/testorganisatzion/testproject/-/boards",
+          projectId: "testproject",
+        },
+        {
+          label: "board with id",
+          url: "https://gitlab.com/testorganisatzion/testproject/-/boards/42",
+          projectId: "testproject",
+        },
+        {
+          label: "board with group",
+          url: "https://gitlab.com/testorganisatzion/test-group/testproject/-/boards",
+          projectId: "testproject",
+        },
+        {
+          label: "board with group and folder",
+          url: "https://gitlab.com/testorganisatzion/test-group/folder/testproject/-/boards/7",
+          projectId: "testproject",
+        },
+      ])("should match gitlab-board $label", ({ url, projectId }) => {
+        const service = matcher(url)
+        expect(service.name).toEqual("gitlab")
+        expect(service.projectId).toEqual(projectId)
+      })
+
+      it("returns composite project#id for direct issue url", () => {
+        const document = {
+          querySelector: jest.fn().mockReturnValue(null),
+          title: "",
+        }
+        const service = matcher(
+          "https://gitlab.com/testorganisatzion/test-group/testproject/-/issues/7",
+        )
+        const enhanced = createEnhancer(document)(service)
+        expect(enhanced.id).toEqual("testorganisatzion/test-group/testproject#7")
+      })
+
+      it("extracts composite project#id from board side pane (issue)", () => {
+        const issueLink = { href: "https://gitlab.com/org/project/-/issues/99" }
+        const document = {
+          querySelector: jest.fn((selector) => {
+            if (selector === '[data-testid="work-item-drawer-ref-link"]') return issueLink
+            return null
+          }),
+          title: "",
+        }
+        const service = matcher("https://gitlab.com/testorganisatzion/testproject/-/boards")
+        const enhanced = createEnhancer(document)(service)
+        expect(enhanced.id).toEqual("org/project#99")
+      })
+
+      it("extracts composite project#id from board side pane (work_item)", () => {
+        const itemLink = { href: "https://gitlab.com/org/group/project/-/work_items/42" }
+        const document = {
+          querySelector: jest.fn((selector) => {
+            if (selector === '[data-testid="work-item-drawer-ref-link"]') return itemLink
+            return null
+          }),
+          title: "",
+        }
+        const service = matcher("https://gitlab.com/testorganisatzion/testproject/-/boards")
+        const enhanced = createEnhancer(document)(service)
+        expect(enhanced.id).toEqual("org/group/project#42")
       })
 
       it("should match asana urls", () => {

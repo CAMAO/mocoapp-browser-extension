@@ -45,8 +45,8 @@ export default class Client {
     })
 
   activitiesStatus = (service) => {
-    if (!service) {
-      return Promise.resolve({ data: { hours: 0 } })
+    if (!service || !service.id) {
+      return Promise.resolve({ data: { seconds: 0, timed_activity: null } })
     }
     return this.#client.get("activities/status", {
       params: { remote_id: service.id, remote_service: service.name },

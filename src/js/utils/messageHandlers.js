@@ -21,7 +21,7 @@ const initMatcher = (settings) => {
 export async function tabUpdated(tab) {
   const settings = await getSettings()
   initMatcher(settings)
-  const hasService = matcher(tab.url)?.match?.id
+  const hasService = !!matcher(tab.url)
   const apiClient = new ApiClient(settings)
 
   if (hasService) {

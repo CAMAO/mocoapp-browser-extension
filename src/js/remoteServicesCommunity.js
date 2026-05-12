@@ -1,5 +1,22 @@
 import { projectIdentifierBySelector } from "./utils"
 
+// Extracts the GitLab project path from a URL — everything between the host and "/-/".
+// e.g. "https://gitlab.com/myorg/group/project/-/issues/1" → "myorg/group/project"
+function gitlabProjectPath(url) {
+  return url?.match(/^https?:\/\/[^/]+\/(.+?)\/-\//)?.[1]
+}
+
+// Returns a composite "projectPath#issueId" from the board side pane ref link.
+// This uniquely identifies an issue across projects that share the same issue number.
+function extractGitlabBoardSidePaneId(document) {
+  const link = document.querySelector('[data-testid="work-item-drawer-ref-link"]')
+  if (!link?.href) return undefined
+  const issueId = link.href.match(/\/(issues|work_items)\/(\d+)/)?.[2]
+  if (!issueId) return undefined
+  const projectPath = gitlabProjectPath(link.href)
+  return projectPath ? `${projectPath}#${issueId}` : issueId
+}
+
 export default {
   gitlab: {
     name: "gitlab",
@@ -11,19 +28,31 @@ export default {
       ":host:/:org(/*)/:projectId/-/work_items/:id(#note_:noteId)",
       ":host:/:org/:group(/*)/:projectId/-/merge_requests/:id(#note_:noteId)",
       ":host:/:org(/*)/:projectId/-/merge_requests/:id(#note_:noteId)",
+      ":host:/:org/:group(/*)/:projectId/-/boards(/:boardId)",
+      ":host:/:org(/*)/:projectId/-/boards(/:boardId)",
     ],
-    description: (document, service, { id, noteId: _noteId }) => {
+    id: (document, service, { id: urlId }) => {
+      if (urlId) {
+        const projectPath = gitlabProjectPath(service.url)
+        return projectPath ? `${projectPath}#${urlId}` : urlId
+      }
+      return extractGitlabBoardSidePaneId(document)
+    },
+    description: (document, service, { id: urlId, noteId: _noteId }) => {
+      // Use just the numeric issue number in the description prefix
+      const boardId = extractGitlabBoardSidePaneId(document)
+      const issueNumber = urlId || boardId?.split("#").pop()
       const titleFromDocument = document.title?.trim()
       const titleSuffix = " · GitLab"
       const title =
-        document.querySelector("h1")?.textContent?.trim() ||
         document
           .querySelector('[data-testid="work-item-title"], [data-testid="issue-title"]')
           ?.textContent?.trim() ||
+        document.querySelector("h1")?.textContent?.trim() ||
         (titleFromDocument?.endsWith(titleSuffix)
           ? titleFromDocument.slice(0, -titleSuffix.length).trim()
           : titleFromDocument)
-      return `#${id} ${title || ""}`.trim()
+      return issueNumber ? `#${issueNumber} ${title || ""}`.trim() : (title || "").trim()
     },
     allowHostOverride: true,
   },
