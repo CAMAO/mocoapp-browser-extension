@@ -46,6 +46,7 @@ class App extends Component {
 
     return (
       findProjectByValue(this.state.changeset.assignment_id)(projects) ||
+      (service?.projectIdFromDocument && findProjectByIdentifier(service.projectId)(projects)) ||
       findProjectByValue(Number(serviceLastProjectId))(projects) ||
       findProjectByIdentifier(service?.projectId)(projects) ||
       findProjectByLabel(String(service?.projectLabel || ""))(projects) || // extern project

@@ -94,6 +94,7 @@ export const createEnhancer = (document) => (service) => {
   const evaluate = createEvaluator(args)
 
   const id = evaluate(service.id)
+  const documentProjectId = evaluate(service.documentProjectId)
 
   return {
     ...service,
@@ -101,7 +102,9 @@ export const createEnhancer = (document) => (service) => {
     description: evaluate(service.description),
     // documentProjectId lets a service derive the project from page content (e.g. a label)
     // and takes precedence over the URL-derived projectId.
-    projectId: evaluate(service.documentProjectId) || evaluate(service.projectId),
+    projectId: documentProjectId || evaluate(service.projectId),
+    // True when the project was found in the page itself; it then outranks previous bookings.
+    projectIdFromDocument: !!documentProjectId,
     projectLabel: evaluate(service.projectLabel),
     taskId: evaluate(service.taskId),
     // Some services (e.g. Notion) can end up on a tab URL that is only valid for the

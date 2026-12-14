@@ -343,6 +343,13 @@ describe("utils", () => {
           expect(enhanced.projectId).toEqual("testproject")
         })
 
+        it("flags the project as coming from the document when a label matches", () => {
+          const withLabel = createEnhancer(gitlabDocument(["P2600212 Foo"]))(matcher(url))
+          const without = createEnhancer(gitlabDocument([]))(matcher(url))
+          expect(withLabel.projectIdFromDocument).toBe(true)
+          expect(without.projectIdFromDocument).toBe(false)
+        })
+
         it("falls back to the path-derived project without a matching label", () => {
           const enhanced = createEnhancer(gitlabDocument([]))(matcher(url))
           expect(enhanced.projectId).toEqual("testproject")
