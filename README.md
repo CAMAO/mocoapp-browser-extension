@@ -15,9 +15,21 @@
 ### Production Build
 
 - bump version in `package.json`
-- Update `CHANGELOG.md`
+- Update `CHANGELOG.md` (a `## [x.y.z]` section for the new version is required)
 - run `yarn build`
 - The Chrome and Firefox extensions are available as ZIP-files in `build/chrome` and `build/firefox` respectively
+
+### Releases (GitLab CI)
+
+`.gitlab-ci.yml` builds and publishes the extension. The version in `package.json`, the `## [x.y.z]` section in `CHANGELOG.md`, the git tag `vX.Y.Z` and the package registry version are always the same number; `node scripts/changelog.js --check` fails the pipeline when they disagree.
+
+1. Bump `version` in `package.json` and add the matching `CHANGELOG.md` section.
+2. Merge to the default branch, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The tag pipeline tests, builds both browsers, uploads `camao-zeiterfassung-chrome-X.Y.Z.zip` and `camao-zeiterfassung-firefox-X.Y.Z.zip` to the project's Package Registry (package `camao-zeiterfassung`, version `X.Y.Z`) and creates a GitLab Release whose notes are the changelog section.
+
+Branch and merge request pipelines run the tests and a build, but do not publish.
+
+CI/CD variables: `APPLICATION_ID` (required for tags; the stable Firefox add-on ID) and optionally `UPDATE_URL` (Firefox `updates.json`).
 
 ### Install Local Builds
 
