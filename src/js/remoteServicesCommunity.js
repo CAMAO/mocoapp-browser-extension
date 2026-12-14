@@ -36,6 +36,20 @@ export default {
       id: (query) => gitlabDrawerItem(query.show)?.iid,
       projectId: (query) => gitlabDrawerItem(query.show)?.full_path?.split("/").pop(),
     },
+    // MOCO project identifier from a label such as "P2600212 SOP Wartung (Website)".
+    // Preferred over the path-derived projectId when present.
+    documentProjectId: (document) => {
+      const scope =
+        document.querySelector('[data-testid="work-item-detail-panel"]') ||
+        document.querySelector('[data-testid="work-item-labels"], .labels')
+      const labels = [...(scope?.querySelectorAll(".gl-label-text, .gl-label") || [])]
+      for (const label of labels) {
+        const identifier = label.textContent?.trim().match(/^(P\d+)\b/)?.[1]
+        if (identifier) {
+          return identifier
+        }
+      }
+    },
     description: (document, service, { id }) => {
       const titleFromDocument = document.title?.trim()
       const titleSuffix = " · GitLab"

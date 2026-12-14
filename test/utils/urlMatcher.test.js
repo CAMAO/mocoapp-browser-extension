@@ -314,6 +314,40 @@ describe("utils", () => {
     })
 
     describe("createEnhancer", () => {
+      describe("gitlab project label", () => {
+        const gitlabDocument = (labels) => {
+          const scope = {
+            querySelectorAll: () => labels.map((textContent) => ({ textContent })),
+          }
+          return {
+            title: "Issue · GitLab",
+            querySelector: (selector) =>
+              selector === '[data-testid="work-item-detail-panel"]' ? scope : null,
+          }
+        }
+        const url = "https://gitlab.com/org/testproject/-/issues/1"
+
+        it("uses the project identifier from a label starting with a P number", () => {
+          const document = gitlabDocument([
+            "BEAUFTRAGT",
+            "P2600212 SOP Wartung (Website)",
+            "User-Story",
+          ])
+          const enhanced = createEnhancer(document)(matcher(url))
+          expect(enhanced.projectId).toEqual("P2600212")
+        })
+
+        it("ignores labels that merely contain a P number", () => {
+          const document = gitlabDocument(["Sprint P12", "Pfoo", "P-12"])
+          const enhanced = createEnhancer(document)(matcher(url))
+          expect(enhanced.projectId).toEqual("testproject")
+        })
+
+        it("falls back to the path-derived project without a matching label", () => {
+          const enhanced = createEnhancer(gitlabDocument([]))(matcher(url))
+          expect(enhanced.projectId).toEqual("testproject")
+        })
+      })
       it("enhances a services", () => {
         const url = "https://github.com/hundertzehn/mocoapp/pull/123"
         const document = {
