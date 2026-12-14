@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.20.0] – 2026-12-14
+
+### Added
+
+- GitLab: track issues opened in a board or issue list side pane
+- GitLab: select the MOCO project from a ticket label starting with a P number; it takes precedence over previous bookings
+- GitLab: select the Leistung named in the ticket (labels first, then description). With several matches the others are shown in an optional group
+- Firefox: optional `UPDATE_URL` build variable to set the manifest `update_url`
+
+### Changed
+
+- Renamed the extension to CAMAO Zeiterfassung
+
 ## [2.19.1] – 2026-12-01
 
 ### Fixed
