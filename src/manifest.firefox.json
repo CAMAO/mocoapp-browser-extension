@@ -1,7 +1,7 @@
 {
-  "name": "MOCO Zeiterfassung",
-  "short_name": "MOCO",
-  "description": "MOCO Zeiterfassung Plugin",
+  "name": "CAMAO Zeiterfassung",
+  "short_name": "CAMAO",
+  "description": "CAMAO Zeiterfassung Plugin",
   "manifest_version": 2,
   "icons": {
     "16": "src/images/moco-32x32.png",
@@ -29,7 +29,7 @@
   ],
   "commands": {
     "_execute_browser_action": {
-      "description": "MOCO-Zeiterfassung ein- und ausblenden",
+      "description": "CAMAO-Zeiterfassung ein- und ausblenden",
       "suggested_key": {
         "default": "Ctrl+Shift+K",
         "mac": "Command+Shift+K"
