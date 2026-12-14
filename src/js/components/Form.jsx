@@ -1,7 +1,7 @@
 import React, { Component } from "react"
 import PropTypes from "prop-types"
 import Select from "components/Select"
-import { formatDate } from "utils"
+import { formatDate, groupTaskOptions } from "utils"
 import cn from "classnames"
 import StopWatchIcon from "components/shared/StopWatchIcon"
 
@@ -22,6 +22,7 @@ class Form extends Component {
     errors: PropTypes.object,
     descriptionMandatory: PropTypes.bool.isRequired,
     projects: PropTypes.array.isRequired,
+    ticketTaskIds: PropTypes.array,
     onChange: PropTypes.func.isRequired,
     onSubmit: PropTypes.func.isRequired,
   }
@@ -100,7 +101,7 @@ class Form extends Component {
             className="moco-bx-select"
             name="task_id"
             placeholder="Auswählen..."
-            options={project?.tasks || []}
+            options={groupTaskOptions(project?.tasks, this.props.ticketTaskIds)}
             value={changeset.task_id}
             onChange={onChange}
             hasError={!!errors.task_id}

@@ -14,6 +14,7 @@ import {
   findProjectByLabel,
   findProjectByIdentifier,
   findTask,
+  findTasksInSources,
   defaultTask,
   formatDate,
 } from "utils"
@@ -56,11 +57,20 @@ class App extends Component {
     )
   }
 
+  // Tasks (Leistungen) of the selected project that are named in the ticket
+  get ticketTasks() {
+    return findTasksInSources(this.project?.tasks, this.state.service?.taskSources)
+  }
+
   get task() {
     const { service, serviceLastTaskId, userLastTaskId } = this.state
     return (
       findTask(
-        this.state.changeset.task_id || serviceLastTaskId || service?.taskId || userLastTaskId,
+        this.state.changeset.task_id ||
+          this.ticketTasks[0]?.value ||
+          serviceLastTaskId ||
+          service?.taskId ||
+          userLastTaskId,
       )(this.project) || defaultTask(this.project?.tasks)
     )
   }
@@ -226,6 +236,7 @@ class App extends Component {
             <Form
               changeset={this.changesetWithDefaults}
               projects={projects}
+              ticketTaskIds={this.ticketTasks.map((task) => task.value)}
               errors={this.state.formErrors}
               descriptionMandatory={settingTimeTrackingDescriptionMandatory}
               onChange={this.handleChange}
