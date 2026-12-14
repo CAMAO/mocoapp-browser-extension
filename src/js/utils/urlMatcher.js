@@ -105,6 +105,8 @@ export const createEnhancer = (document) => (service) => {
     projectId: documentProjectId || evaluate(service.projectId),
     // True when the project was found in the page itself; it then outranks previous bookings.
     projectIdFromDocument: !!documentProjectId,
+    // { labels, description } of the page, used to find the Leistung (task) named in a ticket
+    taskSources: evaluate(service.documentTaskSources),
     projectLabel: evaluate(service.projectLabel),
     taskId: evaluate(service.taskId),
     // Some services (e.g. Notion) can end up on a tab URL that is only valid for the

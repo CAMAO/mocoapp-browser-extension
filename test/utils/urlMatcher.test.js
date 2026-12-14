@@ -315,9 +315,13 @@ describe("utils", () => {
 
     describe("createEnhancer", () => {
       describe("gitlab project label", () => {
-        const gitlabDocument = (labels) => {
+        const gitlabDocument = (labels, description = "") => {
           const scope = {
             querySelectorAll: () => labels.map((textContent) => ({ textContent })),
+            querySelector: (selector) =>
+              selector === '[data-testid="work-item-description"]'
+                ? { textContent: description }
+                : null,
           }
           return {
             title: "Issue · GitLab",
@@ -348,6 +352,15 @@ describe("utils", () => {
           const without = createEnhancer(gitlabDocument([]))(matcher(url))
           expect(withLabel.projectIdFromDocument).toBe(true)
           expect(without.projectIdFromDocument).toBe(false)
+        })
+
+        it("exposes labels and description as task sources", () => {
+          const document = gitlabDocument(["Strategische Beratung"], "Siehe Ticket")
+          const enhanced = createEnhancer(document)(matcher(url))
+          expect(enhanced.taskSources).toEqual({
+            labels: ["Strategische Beratung"],
+            description: "Siehe Ticket",
+          })
         })
 
         it("falls back to the path-derived project without a matching label", () => {

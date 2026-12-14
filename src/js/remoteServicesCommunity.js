@@ -14,6 +14,19 @@ const gitlabDrawerItem = (show) => {
   }
 }
 
+// Labels and description of the ticket that is currently displayed (side pane or full page).
+const gitlabTicketContent = (document) => {
+  const scope = document.querySelector('[data-testid="work-item-detail-panel"]') || document
+  const labels = [
+    ...scope.querySelectorAll('[data-testid="selected-label-content"] .gl-label-text'),
+  ]
+    .map((label) => label.textContent?.trim())
+    .filter(Boolean)
+  const description =
+    scope.querySelector('[data-testid="work-item-description"]')?.textContent?.trim() || ""
+  return { labels, description }
+}
+
 export default {
   gitlab: {
     name: "gitlab",
@@ -39,17 +52,15 @@ export default {
     // MOCO project identifier from a label such as "P2600212 SOP Wartung (Website)".
     // Preferred over the path-derived projectId when present.
     documentProjectId: (document) => {
-      const scope =
-        document.querySelector('[data-testid="work-item-detail-panel"]') ||
-        document.querySelector('[data-testid="work-item-labels"], .labels')
-      const labels = [...(scope?.querySelectorAll(".gl-label-text, .gl-label") || [])]
-      for (const label of labels) {
-        const identifier = label.textContent?.trim().match(/^(P\d+)\b/)?.[1]
+      for (const label of gitlabTicketContent(document).labels) {
+        const identifier = label.match(/^(P\d+)\b/)?.[1]
         if (identifier) {
           return identifier
         }
       }
     },
+    // Text a MOCO Leistung (task) may be named in: labels first, then the description.
+    documentTaskSources: (document) => gitlabTicketContent(document),
     description: (document, service, { id }) => {
       const titleFromDocument = document.title?.trim()
       const titleSuffix = " · GitLab"
