@@ -19,8 +19,13 @@ function parseUrl(url) {
 
 function extractQueryParams(queryParams, query) {
   return toPairs(queryParams).reduce((acc, [key, params]) => {
-    const param = asArray(params).find((param) => !isNil(query[param]))
-    if (param) {
+    const param = isFunction(params) ? undefined : asArray(params).find((param) => !isNil(query[param]))
+    if (isFunction(params)) {
+      const value = params(query)
+      if (!isNil(value)) {
+        acc[key] = value
+      }
+    } else if (param) {
       acc[key] = query[param]
     }
     return acc
