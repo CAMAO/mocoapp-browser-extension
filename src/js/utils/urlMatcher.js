@@ -99,7 +99,9 @@ export const createEnhancer = (document) => (service) => {
     ...service,
     id,
     description: evaluate(service.description),
-    projectId: evaluate(service.projectId),
+    // documentProjectId lets a service derive the project from page content (e.g. a label)
+    // and takes precedence over the URL-derived projectId.
+    projectId: evaluate(service.documentProjectId) || evaluate(service.projectId),
     projectLabel: evaluate(service.projectLabel),
     taskId: evaluate(service.taskId),
     // Some services (e.g. Notion) can end up on a tab URL that is only valid for the
