@@ -1,5 +1,19 @@
 import { projectIdentifierBySelector } from "./utils"
 
+// Decodes GitLab's ?show= drawer parameter. Returns undefined if absent/invalid.
+const gitlabDrawerItem = (show) => {
+  if (!show) {
+    return undefined
+  }
+  try {
+    const b64 = show.replace(/-/g, "+").replace(/_/g, "/")
+    const item = JSON.parse(atob(b64))
+    return item?.iid ? { ...item, iid: String(item.iid) } : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export default {
   gitlab: {
     name: "gitlab",
@@ -11,11 +25,25 @@ export default {
       ":host:/:org(/*)/:projectId/-/work_items/:id(#note_:noteId)",
       ":host:/:org/:group(/*)/:projectId/-/merge_requests/:id(#note_:noteId)",
       ":host:/:org(/*)/:projectId/-/merge_requests/:id(#note_:noteId)",
+      // Issue opened in a side pane (drawer) of a board or issue list
+      ":host:/:org/:group(/*)/:projectId/-/boards(#/)",
+      ":host:/:org(/*)/:projectId/-/boards(#/)",
+      ":host:/:org/:group(/*)/:projectId/-/issues",
+      ":host:/:org(/*)/:projectId/-/issues",
     ],
-    description: (document, service, { id, noteId: _noteId }) => {
+    // The drawer is addressed via ?show=<base64 JSON: {iid, full_path, id}>
+    queryParams: {
+      id: (query) => gitlabDrawerItem(query.show)?.iid,
+      projectId: (query) => gitlabDrawerItem(query.show)?.full_path?.split("/").pop(),
+    },
+    description: (document, service, { id }) => {
       const titleFromDocument = document.title?.trim()
       const titleSuffix = " · GitLab"
       const title =
+        // Side pane on boards / issue lists (the page h1 is the board name there)
+        document
+          .querySelector('[data-testid="work-item-detail-panel"] [data-testid="work-item-title"]')
+          ?.textContent?.trim() ||
         document.querySelector("h1")?.textContent?.trim() ||
         document
           .querySelector('[data-testid="work-item-title"], [data-testid="issue-title"]')

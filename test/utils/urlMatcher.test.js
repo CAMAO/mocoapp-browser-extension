@@ -235,6 +235,22 @@ describe("utils", () => {
         expect(service.noteId).toEqual("87285")
       })
 
+      it("should match gitlab issue opened in a board side pane", () => {
+        const service = createMatcher(remoteServices, { gitlab: "https://gitlab.camao.one" })(
+          "https://gitlab.camao.one/sop/website-relaunch-sopp/-/boards?show=eyJpaWQiOiI2MCIsImZ1bGxfcGF0aCI6InNvcC93ZWJzaXRlLXJlbGF1bmNoLXNvcHAiLCJpZCI6MjYwMDN9#/",
+        )
+        expect(service.name).toEqual("gitlab")
+        expect(service.match.id).toEqual("60")
+        expect(service.match.projectId).toEqual("website-relaunch-sopp")
+      })
+
+      it("should match gitlab issue list with side pane", () => {
+        const service = matcher(
+          "https://gitlab.com/org/proj/-/issues?show=eyJpaWQiOiI2MCIsImZ1bGxfcGF0aCI6InNvcC93ZWJzaXRlLXJlbGF1bmNoLXNvcHAiLCJpZCI6MjYwMDN9",
+        )
+        expect(service.match.id).toEqual("60")
+      })
+
       it.each([
         {
           label: "url",
