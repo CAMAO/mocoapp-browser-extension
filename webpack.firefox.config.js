@@ -6,6 +6,8 @@ const isEmpty = require("lodash/isEmpty")
 const baseConfig = require("./webpack.base.config")
 
 const appliationId = process.env.APPLICATION_ID
+// Optional: URL of an updates.json so self-distributed builds update automatically
+const updateUrl = process.env.UPDATE_URL
 
 module.exports = (env) => {
   if (process.env.NODE_ENV === "production" && isEmpty(appliationId)) {
@@ -36,6 +38,7 @@ module.exports = (env) => {
                 browser_specific_settings: {
                   gecko: {
                     id: appliationId || `{${uuidv4()}}`,
+                    ...(updateUrl ? { update_url: updateUrl } : {}),
                   },
                 },
                 description: process.env.npm_package_description,
