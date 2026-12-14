@@ -37,6 +37,43 @@ export const findProjectByIdentifier = findProjectBy("identifier")
 export const findProjectByLabel = findProjectBy("label")
 export const findProjectByValue = findProjectBy("value")
 
+const normalize = (text) =>
+  String(text || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+
+// Tasks (Leistungen) named in the ticket. Labels are favoured: when any label names a task,
+// only those tasks count; otherwise tasks named in the description are used.
+export const findTasksInSources = (tasks, sources) => {
+  if (!sources || !tasks?.length) {
+    return []
+  }
+  const matching = (texts) => {
+    const haystack = normalize(texts.join("\n"))
+    return tasks.filter((task) => {
+      const name = normalize(task.label.replace(/^\((.*)\)$/, "$1")).trim()
+      return name && haystack.includes(name)
+    })
+  }
+  const fromLabels = matching(sources.labels || [])
+  return fromLabels.length ? fromLabels : matching([sources.description || ""])
+}
+
+// With several tasks named in the ticket, list those first and put the remaining tasks in a
+// separate group, so they stay selectable but are clearly optional extras.
+export const groupTaskOptions = (tasks = [], ticketTaskIds = []) => {
+  if (ticketTaskIds.length < 2) {
+    return tasks
+  }
+  return [
+    { label: "Im Ticket", options: tasks.filter((task) => ticketTaskIds.includes(task.value)) },
+    {
+      label: "Weitere Leistungen (optional)",
+      options: tasks.filter((task) => !ticketTaskIds.includes(task.value)),
+    },
+  ]
+}
+
 export const findTask = (id) => compose(find(pathEq("value", Number(id))), get("tasks"))
 
 export const defaultTask = (tasks) =>
